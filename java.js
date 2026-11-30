@@ -12,13 +12,13 @@ function UjraKezdes()
     document.getElementById('ollo').style.border = "white solid 0px"
     document.getElementById("jatekos").innerHTML = 0
     document.getElementById("gep").innerHTML = 0
-    ko.onclick = Jatek("ko")
-    papir.onclick = Jatek("papir")
-    ollo.onclick = Jatek("ollo")
+    document.getElementById("ko").onclick = function() { Jatek("ko") }
+    document.getElementById("papir").onclick = function() { Jatek("papir") }
+    document.getElementById("ollo").onclick = function() { Jatek("ollo") }
     
 
 }
-function UrlapGomb()
+function UrlapGomb()    
 {
     let nev = document.getElementById("nev").value
     let email = document.getElementById("email").value
@@ -109,9 +109,9 @@ let eredmeny
             if (jatekosPont == 10)
             {
                 document.getElementById("eredmeny").innerHTML = "Gratulálunk! " + nev + " nyert!"
-                ko.onclick = null
-                papir.onclick = null
-                ollo.onclick = null
+                ko.onclick = false
+                papir.onclick = false
+                ollo.onclick = false
 
             }
       }
@@ -122,9 +122,9 @@ let eredmeny
             if (gepPont == 10)
             {
                 document.getElementById("eredmeny").innerHTML = "Sajnos a gép nyert!"
-                ko.onclick = null
-                papir.onclick = null
-                ollo.onclick = null
+                ko.onclick = false
+                papir.onclick = false
+                ollo.onclick = false
             }
     }
         
