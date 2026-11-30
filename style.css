@@ -11,11 +11,14 @@ body{
     border-radius: 10px;
     padding-bottom: 20px;
     padding-top: 20px;
+    display:none;
 }
 img{
     width: 30%;
     height: 30%;
 }
+
+
 
 #kepek{
     display: flex;
@@ -47,5 +50,11 @@ form{
 #nev, #email{
     margin-bottom: 10px;
 
+}
+
+#ujrakezdes{
+    display: flex;
+    margin: auto;
+    padding: 15px 50px 15px 50px;
 }
 
