@@ -7,14 +7,19 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <div id="reg">
     <form action="" id="form">
         <label for="nev">Név:</label>
         <input type="text" name="nev" id="nev">
         <label for="email">E-mail cím:</label>
         <input type="email" name="email" id="email">
-        <input type="submit" value="Mentés" id="mentes" onclick="return UrlapGomb()">
+        <div id="gombok">
+        <input type="button" value="Regisztráció" id="mentes" onclick="RegisztracioGomb()">
+        <input type="button" value="Bejelentkezés" id="mentes" onclick="BelepesGomb()">
+        </div>
         <h2 id="uzenet"></h2>
     </form>
+    </div>
     <div id="container">
         <h1>Kő - Papír - Olló</h1>
         <h2 id="valasztasCim">Válassz!</h2>

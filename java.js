@@ -1,6 +1,17 @@
 let jatekosPont = 0;
 let gepPont = 0;
 let jatekVege = false; 
+
+let felhasznalok = [
+    {
+        nev: "superadmin",
+        email: "superadmin@admin.hu",
+        nyeresSzam: 0
+    }
+];
+
+let aktivFelhasznalo = null;
+
 function UjraKezdes() {
    gepPont = 0;
    jatekosPont = 0;
@@ -10,11 +21,10 @@ function UjraKezdes() {
    document.getElementById('papir').style.border = "white solid 0px";
    document.getElementById('ollo').style.border = "white solid 0px";
    document.getElementById("jatekos").innerHTML = 0;
-   document.getElementById("gep").innerHTML = 0;
+   document.getElementById("gep").innerHTML = 0;    
 }
-function UrlapGomb() {
-   let nev = document.getElementById("nev").value;
-   let email = document.getElementById("email").value;
+
+function AdatEllenorzes(nev, email) {
    const betuk = /^[A-Za-záÁéÉíÍóÓöÖőŐúÚüÜűŰ]+$/;
    if (nev.length < 8 || nev.length > 20 || !betuk.test(nev)) {
        document.getElementById("uzenet").innerHTML = "A névnek 8 és 20 karakter között kell lennie és csak betűket tartalmazhat.";
@@ -26,15 +36,62 @@ function UrlapGomb() {
               email.indexOf(".") == email.length - 1) {
        document.getElementById("uzenet").innerHTML = "Nem helyes az e-mail cím formátuma.";
        return false;
-   } else {
-       document.getElementById("uzenet").innerHTML = "Az űrlap sikeresen elküldve.";
-       document.getElementById("container").style.display = "block";
-       document.getElementById("form").style.display = "none";
-       document.getElementById("valasztasCim").innerHTML = "Válassz! " + nev;
-       document.getElementById("jatekosCim").innerHTML = nev + " pontja";
-       return false;
    }
+   return true;
 }
+
+function RegisztracioGomb() {
+   let nev = document.getElementById("nev").value;
+   let email = document.getElementById("email").value;
+
+   if (!AdatEllenorzes(nev, email)) {
+       return;
+   }
+
+   // Ellenőrzés, hogy a név vagy az e-mail mároglalt-e
+   let foglaltNev = felhasznalok.some(f => f.nev === nev);
+   let foglaltEmail = felhasznalok.some(f => f.email === email);
+
+   if (foglaltNev || foglaltEmail) {
+       document.getElementById("uzenet").innerHTML = "A név vagy az e-mail cím már foglalt!";
+       return;
+   }
+
+   // Új felhasználó hozzáadása a tömbhöz
+   let ujUser = {
+       nev: nev,
+       email: email,
+       nyeresSzam: 0
+   };
+   felhasznalok.push(ujUser);
+   document.getElementById("uzenet").innerHTML = "Sikeres regisztráció! Most jelentkezz be.";
+}
+
+function BelepesGomb() {
+   let nev = document.getElementById("nev").value;
+   let email = document.getElementById("email").value;
+
+   if (!AdatEllenorzes(nev, email)) {
+       return;
+   }
+
+   // Megkeressük a felhasználót a tömbben
+   let letezoUser = felhasznalok.find(f => f.nev === nev && f.email === email);
+
+   if (!letezoUser) {
+       document.getElementById("uzenet").innerHTML = "Hibás adatok vagy nem regisztrált felhasználó!";
+       return;
+   }
+
+   // Sikeres belépés, játék indítása és felület váltás
+   aktivFelhasznalo = letezoUser;
+   document.getElementById("uzenet").innerHTML = "Sikeres bejelentkezés!";
+   document.getElementById("container").style.display = "block";
+   document.getElementById("reg").style.display = "none";
+   document.getElementById("valasztasCim").innerHTML = "Válassz! " + nev;
+   document.getElementById("jatekosCim").innerHTML = nev + " pontja";
+}
+
 function Jatek(elem) {
    
    if (jatekVege) {
@@ -88,6 +145,10 @@ function Jatek(elem) {
    if (jatekosPont == 10) {
        document.getElementById("eredmeny").innerHTML = "Gratulálunk! " + nev + " nyert!";
        jatekVege = true; 
+       if (aktivFelhasznalo) {
+           aktivFelhasznalo.nyeresSzam++;
+           console.log("Aktuális győzelmek száma:", aktivFelhasznalo.nyeresSzam);
+       }
    } else if (gepPont == 10) {
        document.getElementById("eredmeny").innerHTML = "Sajnos a gép nyert!";
        jatekVege = true; 

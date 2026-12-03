@@ -45,6 +45,7 @@ form{
     align-items: center;
     justify-content: center;
     padding-bottom: 20px;
+    margin-top: 20px;
 }
 
 #nev, #email{
@@ -56,5 +57,29 @@ form{
     display: flex;
     margin: auto;
     padding: 15px 40px 15px 40px;
+}
+
+#gombok{
+    display: flex;
+    justify-content: space-between;
+    padding: 0px 20px 0px 20px;
+    margin-top: 20px;
+    gap: 50px;
+}
+
+input[type="button"]{
+    padding: 10px 20px 10px 20px;
+    border-radius: 5px;
+    background-color: rgb(0, 0, 0);
+    color: white;
+    font-weight: bolder;
+}
+
+#reg{
+    padding: 20px;
+    background-color: rgb(204, 72, 72);
+    max-width: 350px;
+    margin: auto;
+    border-radius: 10px;
 }
 
