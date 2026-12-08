@@ -2,11 +2,11 @@ let jatekosPont = 0;
 let gepPont = 0;
 let jatekVege = false; 
 
-let felhasznalok = [
+let felhasznalok = JSON.parse(localStorage.getItem("felhasznalok")) || [
     {
         nev: "superadmin",
         email: "superadmin@admin.hu",
-        nyeresSzam: 0
+        nyeresSzam: 0,
     }
 ];
 
@@ -24,7 +24,7 @@ function UjraKezdes() {
    document.getElementById("gep").innerHTML = 0;    
 }
 
-function AdatEllenorzes(nev, email) {
+function AdatEllenorzes(nev,email) {
    const betuk = /^[A-Za-záÁéÉíÍóÓöÖőŐúÚüÜűŰ]+$/;
    if (nev.length < 8 || nev.length > 20 || !betuk.test(nev)) {
        document.getElementById("uzenet").innerHTML = "A névnek 8 és 20 karakter között kell lennie és csak betűket tartalmazhat.";
@@ -41,55 +41,71 @@ function AdatEllenorzes(nev, email) {
 }
 
 function RegisztracioGomb() {
-   let nev = document.getElementById("nev").value;
-   let email = document.getElementById("email").value;
+   try {
+       let nev = document.getElementById("nev").value;
+       let email = document.getElementById("email").value;
 
-   if (!AdatEllenorzes(nev, email)) {
-       return;
+       if (!AdatEllenorzes(nev,email)) {
+           return;
+       }
+
+       let foglaltNev = felhasznalok.find(f => f.nev === nev);
+       let foglaltEmail = felhasznalok.find(f => f.email === email);
+
+       if (foglaltNev || foglaltEmail) {
+           document.getElementById("uzenet").innerHTML = "A név vagy az e-mail cím már foglalt!";
+           document.getElementById("nev").value = "";
+            document.getElementById("email").value = "";
+           return;
+       }
+
+       let ujUser = {
+           nev: nev,
+           email: email,
+           nyeresSzam: 0,
+       };
+
+       felhasznalok.push(ujUser);
+       FelhasznaloMentes();
+       document.getElementById("nev").value = "";
+       document.getElementById("email").value = "";
+       document.getElementById("uzenet").innerHTML = "Sikeres regisztráció! Most jelentkezz be.";
+   } catch (hiba) {
+       document.getElementById("uzenet").innerHTML = "Hiba történt a regisztráció során!";
+       console.error(hiba);
    }
+}
 
-   // Ellenőrzés, hogy a név vagy az e-mail mároglalt-e
-   let foglaltNev = felhasznalok.some(f => f.nev === nev);
-   let foglaltEmail = felhasznalok.some(f => f.email === email);
-
-   if (foglaltNev || foglaltEmail) {
-       document.getElementById("uzenet").innerHTML = "A név vagy az e-mail cím már foglalt!";
-       return;
-   }
-
-   // Új felhasználó hozzáadása a tömbhöz
-   let ujUser = {
-       nev: nev,
-       email: email,
-       nyeresSzam: 0
-   };
-   felhasznalok.push(ujUser);
-   document.getElementById("uzenet").innerHTML = "Sikeres regisztráció! Most jelentkezz be.";
+function FelhasznaloMentes() {
+    localStorage.setItem("felhasznalok", JSON.stringify(felhasznalok));
 }
 
 function BelepesGomb() {
-   let nev = document.getElementById("nev").value;
-   let email = document.getElementById("email").value;
+   try {
+       let nev = document.getElementById("nev").value;
+       let email = document.getElementById("email").value;
 
-   if (!AdatEllenorzes(nev, email)) {
-       return;
+       if (!AdatEllenorzes(nev, email)) {
+           return;
+       }
+
+       let letezoUser = felhasznalok.find(f => f.nev === nev && f.email === email);
+
+       if (!letezoUser) {
+           document.getElementById("uzenet").innerHTML = "Hibás adatok vagy nem regisztrált felhasználó!";
+           return;
+       }
+
+       aktivFelhasznalo = letezoUser;
+       document.getElementById("uzenet").innerHTML = "Sikeres bejelentkezés!";
+       document.getElementById("container").style.display = "block";
+       document.getElementById("reg").style.display = "none";
+       document.getElementById("valasztasCim").innerHTML = "Válassz! " + nev;
+       document.getElementById("jatekosCim").innerHTML = nev + " pontja";
+   } catch (hiba) {
+       document.getElementById("uzenet").innerHTML = "Hiba történt a bejelentkezés során!";
+       console.error(hiba);
    }
-
-   // Megkeressük a felhasználót a tömbben
-   let letezoUser = felhasznalok.find(f => f.nev === nev && f.email === email);
-
-   if (!letezoUser) {
-       document.getElementById("uzenet").innerHTML = "Hibás adatok vagy nem regisztrált felhasználó!";
-       return;
-   }
-
-   // Sikeres belépés, játék indítása és felület váltás
-   aktivFelhasznalo = letezoUser;
-   document.getElementById("uzenet").innerHTML = "Sikeres bejelentkezés!";
-   document.getElementById("container").style.display = "block";
-   document.getElementById("reg").style.display = "none";
-   document.getElementById("valasztasCim").innerHTML = "Válassz! " + nev;
-   document.getElementById("jatekosCim").innerHTML = nev + " pontja";
 }
 
 function Jatek(elem) {
@@ -143,15 +159,17 @@ function Jatek(elem) {
    }
    
    if (jatekosPont == 10) {
-       document.getElementById("eredmeny").innerHTML = "Gratulálunk! " + nev + " nyert!";
+       document.getElementById("eredmeny").innerHTML = "Gratulálunk! " + nev + " nyert! Nyerések: " + (aktivFelhasznalo.nyeresSzam + 1);
        jatekVege = true; 
        if (aktivFelhasznalo) {
            aktivFelhasznalo.nyeresSzam++;
-           console.log("Aktuális győzelmek száma:", aktivFelhasznalo.nyeresSzam);
+           FelhasznaloMentes();
+           
        }
    } else if (gepPont == 10) {
        document.getElementById("eredmeny").innerHTML = "Sajnos a gép nyert!";
        jatekVege = true; 
+       
    } else {
        document.getElementById("eredmeny").innerHTML = "Eredmény: " + eredmeny;
    }}
