@@ -54,8 +54,6 @@ function RegisztracioGomb() {
 
        if (foglaltNev || foglaltEmail) {
            document.getElementById("uzenet").innerHTML = "A név vagy az e-mail cím már foglalt!";
-           document.getElementById("nev").value = "";
-            document.getElementById("email").value = "";
            return;
        }
 
@@ -67,12 +65,10 @@ function RegisztracioGomb() {
 
        felhasznalok.push(ujUser);
        FelhasznaloMentes();
-       document.getElementById("nev").value = "";
-       document.getElementById("email").value = "";
        document.getElementById("uzenet").innerHTML = "Sikeres regisztráció! Most jelentkezz be.";
-   } catch (hiba) {
+   } catch (error) {
        document.getElementById("uzenet").innerHTML = "Hiba történt a regisztráció során!";
-       console.error(hiba);
+       
    }
 }
 
@@ -102,9 +98,8 @@ function BelepesGomb() {
        document.getElementById("reg").style.display = "none";
        document.getElementById("valasztasCim").innerHTML = "Válassz! " + nev;
        document.getElementById("jatekosCim").innerHTML = nev + " pontja";
-   } catch (hiba) {
+   } catch (error) {
        document.getElementById("uzenet").innerHTML = "Hiba történt a bejelentkezés során!";
-       console.error(hiba);
    }
 }
 
